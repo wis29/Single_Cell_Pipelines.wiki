@@ -20,6 +20,11 @@
 >plot1 <- FeatureScatter(pbmc, feature1 = "nCount_RNA", feature2 = "percent.mt")
 >plot2 <- FeatureScatter(pbmc, feature1 = "nCount_RNA", feature2 = "nFeature_RNA")
 >CombinePlots(plots = list(plot1, plot2))
+>
+![](https://i.imgur.com/qHSJTZg.png)
+![](https://i.imgur.com/KbypxGz.png)
+
+
 
 **Filter the data**
 >pbmc <- subset(pbmc, subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 5)
@@ -50,12 +55,19 @@
 >DimHeatmap(pbmc, dims = 1, cells = 500, balanced = TRUE)
 >DimHeatmap(pbmc, dims = 1:15, cells = 500, balanced = TRUE)
 >
+![](https://i.imgur.com/hqOUSyo.png)
+![](https://i.imgur.com/3hF4dEy.png)
+![](https://i.imgur.com/Anm5Jh3.png)
+![](https://i.imgur.com/zcHrPpI.png)
+
 
 **Look at significance of PC's with the Jackstraw plot**
 >pbmc <- JackStraw(pbmc, num.replicate = 100)
 >pbmc <- ScoreJackStraw(pbmc, dims = 1:20)
 >JackStrawPlot(pbmc, dims = 1:15)
 >
+![](https://i.imgur.com/TjffABR.png)
+
 
 **Calculate neighbors and clusters**
 >ElbowPlot(pbmc)
@@ -63,11 +75,15 @@
 >pbmc <- FindClusters(pbmc, resolution = 0.5)
 >head(Idents(pbmc), 5)
 >
+![](https://i.imgur.com/tHS6CHj.png)
+
 
 **Draw tSNE plot with the UMAP algorithm**
 >pbmc <- RunUMAP(pbmc, dims = 1:10)
 >DimPlot(pbmc, reduction = "umap")
 >
+![](https://i.imgur.com/1YHC0Lx.png)
+
 
 **Find biomarkers**
 >cluster1.markers <- FindMarkers(pbmc, ident.1 = 1, min.pct = 0.25)
@@ -86,3 +102,7 @@
 >top10 <- pbmc.markers %>% group_by(cluster) %>% top_n(n = 10, wt = avg_logFC)
 >DoHeatmap(pbmc, features = top10$gene) + NoLegend()
 >
+![](https://i.imgur.com/bZgeP6B.png)
+![](https://i.imgur.com/TujkHJ3.png)
+![](https://i.imgur.com/vTO8Nnc.png)
+![](https://i.imgur.com/XPosbi2.png)
