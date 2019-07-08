@@ -139,9 +139,9 @@
 >
 
 **Normalize the data**
->pbmc <- as.SingleCellExperiment(pbmc)
->pbmc <- computeSumFactors(pbmc)
->pbmc <- as.Seurat(pbmc, counts = "counts", data = "logcounts")
+> pbmc <- as.SingleCellExperiment(pbmc)
+> pbmc <- computeSumFactors(pbmc)
+> pbmc <- as.Seurat(pbmc, counts = "counts", data = "logcounts")
 >
 
 **Find variable features and examine the top genes**
