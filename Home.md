@@ -334,3 +334,80 @@
 ![](https://i.imgur.com/vkvgFZb.png)
 ![](https://i.imgur.com/dXxYhwK.png)
 ![](https://i.imgur.com/8GzncYg.png)
+
+### RaceID
+
+**Load libraries**
+>library(dplyr)
+>library(Seurat)
+>library(RaceID)
+>library(reticulate)
+>use_python("/ihome/crc/install/python/anaconda3.7-5.3.1_genomics/bin/python")
+>
+
+**Load in data and save as SCseq object**
+>pbmc.data <- Read10X(data.dir = "/zfs1/uchandran/wis29/CellRanger/Vignette/filtered_gene_bc_matrices/hg19")
+>pbmc <- SCseq(pbmc.data)
+>
+
+**Filter the data**
+>pbmc <- filterdata(pbmc, mintotal = 200, minexpr = 3, minnumber = 3)
+>fdata <- getfdata(pbmc)
+>
+
+**Compute distance matrix and calculate clusters**
+>pbmc <- compdist(pbmc, metric = "pearson")
+>pbmc <- clustexp(pbmc)
+>
+
+**Plot between and within cluster dispersion, and cluster stability**
+>plotsaturation(pbmc, disp = FALSE)
+>plotsaturation(pbmc, disp = TRUE)
+>plotjaccard(pbmc)
+
+**Perform k-mediods clustering**
+>pbmc <- clustexp(pbmc, cln = 6, sat = FALSE)
+>
+
+**Find outliers and examine background noise**
+>pbmc <- findoutliers(pbmc)
+>plotbackground(pbmc)
+>plotsensitivity(pbmc)
+>plotoutlierprobs(pbmc)
+>
+
+**Generate heatmap of cell-to-cell distances**
+>clustheatmap(pbmc)
+>
+
+**Make tSNE plot**
+>pbmc <- comptsne(pbmc)
+>pbmc <- compfr(pbmc, knn = 10)
+>plotmap(pbmc)
+>
+
+**Dimensional reduction mapping**
+>types <- sub("(\\_\\d+)$","", colnames(pbmc@ndata))
+>subset <- types[grep("IV|V",types)]
+>plotsymbolsmap(pbmc, types, subset=subset, fr=TRUE)
+>
+
+**Highlight genes of interest**
+>plotexpmap(pbmc, "MALAT1", logsc = TRUE, fr = TRUE)
+>g <- c("MALAT1", "FTL")
+>plotexpmap(pbmc, g, n="Apoa genes", logsc=TRUE, fr=TRUE)
+>sample <- colnames(pbmc@ndata)[grep("^I5d",colnames(pbmc@ndata))]
+>plotexpmap(pbmc, "MALAT1", cells=sample, logsc=TRUE, fr=TRUE)
+>
+
+**Perform differential expression**
+>dg <- clustdiffgenes(pbmc, 4, pvalue = 0.01)
+>head(dg, 20)
+>types <- sub("(\\_\\d+)$","", colnames(pbmc@ndata))
+>genes <- head(rownames(dg)[dg$fc>1],10)
+>plotmarkergenes(pbmc, genes, samples = types)
+>plotmarkergenes(pbmc, genes, cl = c(2, 6, 7, 8, 10), samples = types, order.cells = TRUE)
+>A <- names(pbmc@cpart)[pbmc@cpart %in% c(2,4)]
+>B <- names(pbmc@cpart)[pbmc@cpart %in% c(3)]
+>x <- diffexpnb(getfdata(pbmc,n=c(A,B)), A=A, B=B )
+>plotdiffgenesnb(x,pthr=.05,lthr=.5,mthr=-1,Aname="Cl.2",Bname="Cl.3,5",show_names=TRUE,padj=TRUE)
